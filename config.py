@@ -1,0 +1,4 @@
+API_URL = "http://127.0.0.1:5000/chat"
+
+
+PRICE_PER_MILLION_TOKEN = 2.5
