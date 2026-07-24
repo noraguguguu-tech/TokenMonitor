@@ -1,166 +1,129 @@
 # AI Token Monitor
 
-一个基于 Python 的桌面 AI Token 使用监控工具。
+A compact desktop monitor for tracking token usage, estimated cost, provider health, and primary/backup failover across OpenAI-compatible APIs.
 
-AI Token Monitor 可以模拟 AI API 通信，实时获取 Token 使用数据，并进行统计、历史记录保存和费用估算。
+## Highlights
 
----
+- Primary and backup API routing
+- OpenAI-compatible provider abstraction
+- DeepSeek and OpenAI support out of the box
+- Manual refresh by default to avoid accidental token spend
+- Optional 60-second auto refresh
+- Provider health check
+- Latency benchmark with token and cost result
+- Daily budget progress and request guard
+- Per-call input/output token tracking
+- Estimated cost by provider pricing
+- Recent request history
+- Token usage sparkline trend
+- CSV export for usage records
+- Apple-inspired translucent desktop widget UI
 
-## 功能
+## Preview
 
-- 🖥️ 桌面 GUI 界面
-- 🔌 API 请求模块
-- 📊 Token 使用统计
-- 💾 历史记录保存
-- 💰 使用费用估算
-- 🔄 自动刷新数据
-- 🧩 模块化项目结构
+Add a screenshot here after running the app:
 
----
-
-## 项目结构
-
-```
-TokenMonitor
-│
-├── main.py                 # 主程序，负责桌面界面
-├── api_client.py           # API通信模块
-├── database.py             # 数据保存与统计
-├── config.py               # 项目配置
-├── fake_ai.py              # 模拟AI服务器
-├── requirements.txt        # Python依赖
-├── README.md               # 项目说明
-│
-├── data                    # 数据文件
-│   └── token_history.txt
-│
-└── versions                # 历史版本
-    └── main_v0.8.py
+```text
+docs/screenshot.png
 ```
 
----
+## Why This Project
 
-## 环境安装
+Many AI developers use more than one model provider. This tool solves a practical workflow problem: when one provider is out of balance or rate-limited, the app can automatically fall back to another provider while still recording token usage and estimated cost.
 
-确保已经安装 Python。
+## Tech Stack
 
-安装项目依赖：
+- Python
+- CustomTkinter
+- OpenAI Python SDK
+- python-dotenv
+- Local text-file storage
+
+## Supported Providers
+
+- OpenAI
+- DeepSeek
+
+DeepSeek is used through its OpenAI-compatible API endpoint, so the app can reuse the same SDK client with a different `base_url`.
+
+## Setup
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## 运行项目
-
-### 1. 启动模拟 AI 服务器
-
-打开终端：
+Copy `.env.example` to `.env`, then fill in your own API keys:
 
 ```bash
-python fake_ai.py
+copy .env.example .env
 ```
 
-启动成功后会显示：
-
-```
-Running on http://127.0.0.1:5000
-```
-
----
-
-### 2. 启动桌面程序
-
-打开另一个终端：
+Run the app:
 
 ```bash
 python main.py
 ```
 
-程序会打开 Token Monitor 桌面窗口。
+## Usage
 
----
+1. Choose a primary API provider.
+2. Choose a backup API provider.
+3. Click `Refresh` to make one real API request.
+4. Click `Health` to check provider availability.
+5. Click `Benchmark` to compare provider latency and estimated cost.
+6. Click `CSV` to export usage history.
+7. Enable `Auto refresh every 60s` only when you want periodic requests.
 
-## 工作流程
+The app tries the primary provider first. If it fails, it tries the backup provider. If both dropdowns point to the same provider, the app only sends one request.
 
-```
-用户操作
-    |
-    ↓
-main.py
-桌面客户端
-    |
-    ↓
-api_client.py
-API请求模块
-    |
-    ↓
-fake_ai.py
-模拟AI服务器
-    |
-    ↓
-返回Token数据
-    |
-    ↓
-database.py
-保存历史记录
+## Cost Model
+
+The app estimates cost with separate input and output token prices:
+
+```text
+cost = input_tokens * input_price + output_tokens * output_price
 ```
 
----
+Built-in pricing:
 
-## 技术栈
+- OpenAI `gpt-4o-mini`: input $0.15 / 1M tokens, output $0.60 / 1M tokens
+- DeepSeek `deepseek-v4-flash`: input $0.14 / 1M tokens, output $0.28 / 1M tokens
 
-- Python
-- CustomTkinter
-- Flask
-- Requests
-- Matplotlib
-- Git
+Actual billing may differ. Always check the provider dashboard for final billing.
 
----
+## Data Format
 
-## 当前版本
+Successful requests are saved to:
 
-### v1.0
+```text
+data/token_history.txt
+```
 
-已完成：
+Current record format:
 
-- [x] 桌面 Token 监控
-- [x] API 模拟通信
-- [x] Token 数据保存
-- [x] Token 使用统计
-- [x] 费用估算
-- [x] 项目模块化重构
+```text
+timestamp,provider,model,input_tokens,output_tokens,total_tokens,cost
+```
 
----
+CSV exports are written to:
+
+```text
+data/token_history.csv
+```
+
+Benchmark results are appended to:
+
+```text
+data/benchmark_history.txt
+```
+
+Older history formats are still supported.
 
 ## Roadmap
 
-计划：
-
-- [ ] 接入真实 AI API
-- [ ] 支持 OpenAI / Claude / Gemini 等模型
-- [ ] Token 实时监控
-- [ ] 桌面悬浮组件
-- [ ] 半透明窗口
-- [ ] 打包 Windows EXE
-- [ ] 发布 GitHub Release
-
----
-
-## 项目目的
-
-通过开发一个 AI Token 监控工具，学习：
-
-- Python 桌面应用开发
-- API 通信
-- 前后端分离思想
-- 数据管理
-- 软件工程项目结构
-
----
-
-## License
-
-MIT License
+- Add more OpenAI-compatible providers
+- Add a dashboard mode with charts
+- Add model-level pricing configuration
+- Package as a Windows executable

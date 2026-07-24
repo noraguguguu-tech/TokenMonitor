@@ -1,4 +1,6 @@
 customtkinter
+openai
 requests
 flask
 matplotlib
+python-dotenv
